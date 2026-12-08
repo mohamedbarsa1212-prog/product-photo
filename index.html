@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f7a4a">
+<title>ظبّط صورة منتجك</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#f4f6f5;color:#16241d;line-height:1.7;padding:18px 14px 40px;display:flex;justify-content:center}
+  .card{width:100%;max-width:520px;background:#fff;border-radius:18px;padding:20px 18px 24px;box-shadow:0 6px 24px rgba(16,40,28,.08)}
+  h1{font-size:21px;margin:0 0 6px}
+  .sub{font-size:14px;color:#5c6b63;margin:0 0 18px}
+  .pick{display:block;border:2px dashed #b9d6c7;border-radius:14px;padding:22px 14px;text-align:center;cursor:pointer;background:#f8fbf9}
+  .pick.dim{opacity:.45;pointer-events:none}
+  .pick strong{display:block;font-size:16px;color:#0f7a4a;margin-bottom:2px}
+  .pick span{font-size:13px;color:#6b7a72}
+  .pick svg{width:34px;height:34px;fill:none;stroke:#0f7a4a;stroke-width:1.7;margin-bottom:6px}
+  #file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+  .fileInfo{font-size:12.5px;color:#6b7a72;margin-top:8px;text-align:center;min-height:18px}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:15px 16px;font-size:16.5px;font-weight:600;font-family:inherit;cursor:pointer}
+  .btn-main{background:#0f7a4a;color:#fff;margin-top:14px}
+  .btn-main:disabled{background:#c3d2ca;color:#f4f6f5}
+  .btn-dl{background:#12305f;color:#fff;margin-top:12px}
+  .btn-ghost{background:#eef3f0;color:#33463c;margin-top:10px}
+  .status{display:none;font-size:14px;margin-top:14px;color:#33463c}
+  .bar{display:none;height:7px;background:#e7eeea;border-radius:99px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;width:0;background:#0f7a4a;transition:width .25s}
+  .previewWrap{display:none;margin-top:16px}
+  .previewWrap img{width:100%;border-radius:12px;display:block;background:#fff}
+  .cap{font-size:12.5px;color:#6b7a72;margin:6px 0 0}
+  .resultWrap{display:none;margin-top:16px;border-top:1px solid #eef1ef;padding-top:16px}
+  .resultWrap img{width:100%;border-radius:12px;display:block;border:1px solid #eef1ef;background:#fff}
+  .tips{margin:18px 0 0;padding:12px 14px;background:#f8fbf9;border-radius:12px;font-size:13px;color:#4b5c53}
+  .tips b{color:#16241d}
+  .tips ul{margin:6px 0 0;padding-inline-start:18px}
+  .tips li{margin:3px 0}
+  footer{font-size:11.5px;color:#93a19a;text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>ظبّط صورة منتجك</h1>
+  <p class="sub">ارفع صورة المنتج، والصفحة تشيل الخلفية وتحط خلفية بيضا وتطلعلك صورة 1000×1000 جاهزة للمنصة.</p>
+
+  <label class="pick" id="pick" for="file">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke-linecap="round"/></svg>
+    <strong>اختار صورة المنتج</strong>
+    <span>من الكاميرا أو من الصور · لحد 10 ميجا</span>
+  </label>
+  <input type="file" id="file" accept="image/*">
+  <div class="fileInfo" id="fileInfo"></div>
+
+  <div class="previewWrap" id="previewWrap">
+    <img id="preview" alt="الصورة الأصلية">
+    <p class="cap">دي الصورة الأصلية</p>
+  </div>
+
+  <button class="btn btn-main" id="run" disabled>ظبّط الصورة</button>
+  <button class="btn btn-ghost" id="reset" style="display:none">صورة تانية</button>
+
+  <div class="status" id="status"></div>
+  <div class="bar" id="bar"><i id="barFill"></i></div>
+
+  <div class="resultWrap" id="resultWrap">
+    <img id="result" alt="الصورة بعد التظبيط">
+    <p class="cap">الصورة الجاهزة · 1000×1000 · خلفية بيضا</p>
+    <button class="btn btn-dl" id="download">نزّل الصورة</button>
+  </div>
+
+  <div class="tips">
+    <b>علشان تطلع أحلى نتيجة:</b>
+    <ul>
+      <li>صوّر المنتج في مكان مضوّي كويس.</li>
+      <li>خلي المنتج لوحده في الكادر، على قد ما تقدر.</li>
+      <li>خلفية بسيطة (حيطة أو طرابيزة فاضية) بتسهّل القص.</li>
+    </ul>
+  </div>
+  <footer>الصورة بتتقص على جهازك نفسه، مش بتترفع لأي سيرفر.</footer>
+</div>
+
+<script type="module">
+const SIZE = 1000, FILL = 0.82, QUALITY = 0.88, MAX_MB = 10;
+const $ = (id) => document.getElementById(id);
+const fileInput = $("file"), pickLabel = $("pick"), previewWrap = $("previewWrap"), preview = $("preview");
+const runBtn = $("run"), resetBtn = $("reset"), statusEl = $("status"), bar = $("bar"), barFill = $("barFill");
+const resultWrap = $("resultWrap"), resultImg = $("result"), dlBtn = $("download"), fileInfo = $("fileInfo");
+
+let currentFile = null, outBlob = null, busy = false;
+
+function setStatus(msg, pct) {
+  if (msg === null) { statusEl.style.display = "none"; bar.style.display = "none"; return; }
+  statusEl.style.display = "block"; statusEl.textContent = msg;
+  if (typeof pct === "number") { bar.style.display = "block"; barFill.style.width = Math.max(0, Math.min(100, pct)) + "%"; }
+}
+function humanSize(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + " ميجا" : Math.round(b / 1024) + " كيلو"; }
+function reset() {
+  currentFile = null; outBlob = null; fileInput.value = "";
+  previewWrap.style.display = "none"; resultWrap.style.display = "none";
+  runBtn.disabled = true; resetBtn.style.display = "none"; fileInfo.textContent = "";
+  setStatus(null); busy = false;
+}
+
+let libsPromise = null;
+function loadLibs() {
+  if (!libsPromise) {
+    libsPromise = (async () => {
+      const ort = await import("https://esm.sh/onnxruntime-web@1.21.0");
+      ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/";
+      ort.env.wasm.numThreads = 1;
+      const mod = await import("https://esm.sh/@imgly/background-removal@1.7.0?deps=onnxruntime-web@1.21.0");
+      return mod.removeBackground || mod.default;
+    })();
+  }
+  return libsPromise;
+}
+
+fileInput.addEventListener("change", () => {
+  const f = fileInput.files && fileInput.files[0];
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { setStatus("الملف ده مش صورة. اختار صورة JPG أو PNG."); return; }
+  if (f.size > MAX_MB * 1048576) { setStatus("الصورة كبيرة أوي (الحد " + MAX_MB + " ميجا)."); return; }
+  currentFile = f; outBlob = null;
+  fileInfo.textContent = f.name + " · " + humanSize(f.size);
+  preview.src = URL.createObjectURL(f);
+  previewWrap.style.display = "block"; resultWrap.style.display = "none";
+  runBtn.disabled = false; resetBtn.style.display = "inline-block";
+  setStatus(null);
+});
+
+function alphaBBox(ctx, w, h) {
+  const d = ctx.getImageData(0, 0, w, h).data;
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (d[(y * w + x) * 4 + 3] > 12) {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+  }
+  if (maxX < 0) return { x: 0, y: 0, w, h };
+  return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+}
+
+async function loadBitmap(blob, maxSide) {
+  let bmp;
+  try { bmp = await createImageBitmap(blob); }
+  catch (e) { throw new Error("المتصفح مش عارف يفتح الصورة دي. جرّب صورة JPG."); }
+  const longest = Math.max(bmp.width, bmp.height);
+  if (!maxSide || longest <= maxSide) return bmp;
+  const k = maxSide / longest;
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return c;
+}
+
+runBtn.addEventListener("click", async () => {
+  if (!currentFile || busy) return;
+  busy = true; runBtn.disabled = true; pickLabel.classList.add("dim");
+  resultWrap.style.display = "none"; dlBtn.style.display = "none";
+  try {
+    setStatus("بنجهّز الصورة…", 2);
+    const small = await loadBitmap(currentFile, 1600);
+    setStatus("بنحمّل أداة القص (أول مرة بس)…", 5);
+    const removeBackground = await loadLibs();
+    const cutBlob = await removeBackground(small, {
+      model: "isnet_quint8",
+      output: { format: "image/png" },
+      progress: (key, cur, total) => {
+        if (total > 0 && /fetch|download/i.test(String(key))) {
+          const pct = Math.round((cur / total) * 100);
+          setStatus("بنحمّل أداة القص… " + pct + "%", 5 + pct * 0.7);
+        } else setStatus("بنشيل الخلفية…", 80);
+      },
+    });
+    setStatus("بنحط الخلفية البيضا…", 90);
+    const cutBmp = await createImageBitmap(cutBlob);
+    const tmp = document.createElement("canvas");
+    tmp.width = cutBmp.width; tmp.height = cutBmp.height;
+    const tctx = tmp.getContext("2d");
+    tctx.drawImage(cutBmp, 0, 0);
+    const box = alphaBBox(tctx, tmp.width, tmp.height);
+    const out = document.createElement("canvas");
+    out.width = SIZE; out.height = SIZE;
+    const octx = out.getContext("2d");
+    octx.fillStyle = "#ffffff"; octx.fillRect(0, 0, SIZE, SIZE);
+    const target = SIZE * FILL;
+    const k = Math.min(target / box.w, target / box.h);
+    const dw = box.w * k, dh = box.h * k;
+    octx.imageSmoothingQuality = "high";
+    octx.drawImage(tmp, box.x, box.y, box.w, box.h, (SIZE - dw) / 2, (SIZE - dh) / 2, dw, dh);
+    outBlob = await new Promise((res) => out.toBlob(res, "image/jpeg", QUALITY));
+    resultImg.src = URL.createObjectURL(outBlob);
+    resultWrap.style.display = "block"; dlBtn.style.display = "inline-block";
+    setStatus("الصورة جاهزة. دوس «نزّل الصورة».", 100);
+  } catch (err) {
+    console.error(err);
+    setStatus("حصلت مشكلة: " + (err && err.message ? err.message : "جرّب صورة تانية."));
+  } finally {
+    busy = false; runBtn.disabled = !currentFile; pickLabel.classList.remove("dim");
+  }
+});
+
+dlBtn.addEventListener("click", () => {
+  if (!outBlob) return;
+  const url = URL.createObjectURL(outBlob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "product-1000.jpg";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  setStatus("اتنزلت. ارفعها على المنصة زي ما هي.", 100);
+});
+
+resetBtn.addEventListener("click", reset);
+reset();
+</script>
+</body>
+</html>
