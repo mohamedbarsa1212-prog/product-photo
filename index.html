@@ -141,17 +141,16 @@ function alphaBBox(ctx, w, h) {
   return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
 }
 
-async function loadBitmap(blob, maxSide) {
+async function prepareBlob(file) {
   let bmp;
-  try { bmp = await createImageBitmap(blob); }
+  try { bmp = await createImageBitmap(file); }
   catch (e) { throw new Error("المتصفح مش عارف يفتح الصورة دي. جرّب صورة JPG."); }
   const longest = Math.max(bmp.width, bmp.height);
-  if (!maxSide || longest <= maxSide) return bmp;
-  const k = maxSide / longest;
+  const k = longest > 1600 ? 1600 / longest : 1;
   const c = document.createElement("canvas");
   c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-  return c;
+  return await new Promise((res, rej) => c.toBlob((b) => b ? res(b) : rej(new Error("مش عارف أقرا الصورة")), "image/png"));
 }
 
 runBtn.addEventListener("click", async () => {
@@ -160,10 +159,11 @@ runBtn.addEventListener("click", async () => {
   resultWrap.style.display = "none"; dlBtn.style.display = "none";
   try {
     setStatus("بنجهّز الصورة…", 2);
-    const small = await loadBitmap(currentFile, 1600);
+    const srcBlob = await prepareBlob(currentFile);
     setStatus("بنحمّل أداة القص (أول مرة بس)…", 5);
     const removeBackground = await loadLibs();
-    const cutBlob = await removeBackground(small, {
+    if (typeof removeBackground !== "function") throw new Error("أداة القص مش اتحملت. حدّث الصفحة وجرب تاني.");
+    const cutBlob = await removeBackground(srcBlob, {
       model: "isnet_quint8",
       output: { format: "image/png" },
       progress: (key, cur, total) => {
